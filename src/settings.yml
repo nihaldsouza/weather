@@ -16,3 +16,9 @@ polling_headers: ''
 name: Weather 2
 description: Weather for Burnaby, BC.
 refresh_interval: 30
+custom_fields:
+- keyname: author_bio
+  name: About This Plugin
+  field_type: author_bio
+  description: Burnaby weather with an illustration of what to wear, plus umbrella, sunglasses and sunscreen reminders.
+  github_url: https://github.com/nihaldsouza/weather
