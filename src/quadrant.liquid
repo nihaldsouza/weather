@@ -1,40 +1,88 @@
-<div class="layout layout--col gap--distribute">
-  <div class="columns gap--small">
-    <div class="column w--auto">
-      <span class="label">{{ location }}</span>
-      <span class="value text--xxlarge">{{ temperature }}°</span>
-      <span class="label">L {{ low }}° H {{ high }}°</span>
-    </div>
-    <div class="column"></div>
-    <div class="column w--auto" style="margin-right: 14px">
-      <div class="self--end">{% render "weather_icon", icon: icon, size: 48 %}</div>
-      <span class="label self--end">{{ condition }}</span>
-      <span class="label self--end">UV {{ uv_index }} · {{ uv_category }}</span>
-    </div>
-  </div>
+<style>
+  .wtw { display: flex; flex-direction: column; height: 100%; width: 100%; }
+  .wtw-top { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid #000; }
+  .wtw-temp { line-height: 1; }
+  .wtw-loc { display: flex; flex-direction: column; flex-shrink: 0; white-space: nowrap; }
+  .wtw-gear { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 14px; }
+  .wtw-gear-item { display: flex; flex-direction: column; align-items: center; }
+  .wtw-gear svg { width: 46px; height: 46px; }
+  .wtw-gear--3 { gap: 8px; }
+  .wtw-gear--3 svg { width: 32px; height: 32px; }
+  .wtw-stats { display: flex; gap: 14px; margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+  .wtw-stat { display: flex; flex-direction: column; align-items: flex-end; }
+  .wtw-art { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; padding-top: 4px; }
+  .wtw-art img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+</style>
 
-  <div class="grid grid--cols-8 gap--xsmall">
-    {% for h in hourly %}
-    <div class="item">
-      <div class="content">
-        {% render "weather_icon", icon: h.icon, size: 20 %}
-        <span class="title title--small">{{ h.time }}</span>
-        <span class="description">{{ h.temp }}°</span>
+<div class="layout layout--col layout--stretch">
+  <div class="wtw">
+    <div class="wtw-top">
+      <span class="value value--large wtw-temp">{{ temperature }}°</span>
+      <div class="wtw-loc">
+        <span class="title title--small">{{ location }}</span>
+        <span class="label label--small">{{ condition }}</span>
+      </div>
+      {% assign gear_count = 0 %}
+      {% if gear.umbrella %}{% assign gear_count = gear_count | plus: 1 %}{% endif %}
+      {% if gear.sunglasses %}{% assign gear_count = gear_count | plus: 1 %}{% endif %}
+      {% if gear.sunscreen %}{% assign gear_count = gear_count | plus: 1 %}{% endif %}
+      <div class="wtw-gear wtw-gear--{{ gear_count }}">
+        {% if gear.umbrella %}
+        <div class="wtw-gear-item">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 44 A4.5 4.5 0 0 1 15 44" transform="translate(0 -4)" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+            <line x1="24" y1="31" x2="24" y2="40" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+            <line x1="24" y1="1.5" x2="24" y2="6" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 5 C27.5 12 31 21 30 28 L24 33 L18 28 C17 21 20.5 12 24 5 Z" fill="#555" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M24 7 C23 15 21.5 23 20.5 29 M24 7 C25.5 15 27 22 27.5 29" fill="none" stroke="#aaa" stroke-width="1.2"/>
+            <rect x="18.5" y="19" width="11" height="3.5" rx="1" fill="#000"/>
+          </svg>
+        </div>
+        {% endif %}
+        {% if gear.sunglasses %}
+        <div class="wtw-gear-item">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M3 19 L1 16 M45 19 L47 16" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M21 21 Q24 17.5 27 21" fill="none" stroke="#000" stroke-width="2.5"/>
+            <path d="M4 18 H21.5 V24 C21.5 30 17.5 33 13 33 C8 33 4 30 4 24.5 Z" fill="#333" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M26.5 18 H44 V24.5 C44 30 40 33 35 33 C30.5 33 26.5 30 26.5 24 Z" fill="#333" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="2.5" y="16" width="43" height="4" rx="2" fill="#000"/>
+            <path d="M8 23 L11 27.5 M30.5 23 L33.5 27.5" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        {% endif %}
+        {% if gear.sunscreen %}
+        <div class="wtw-gear-item">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="17" y="2.5" width="14" height="8" rx="2" fill="#000"/>
+            <rect x="19.5" y="10" width="9" height="4" fill="#555"/>
+            <rect x="11.5" y="13.5" width="25" height="32" rx="6" fill="#fff" stroke="#000" stroke-width="2.5"/>
+            <rect x="12.75" y="21" width="22.5" height="16" fill="#bbb"/>
+            <circle cx="24" cy="29" r="3.6" fill="#000"/>
+            <path d="M24 22.5 V24 M24 34 V35.5 M17.5 29 H19 M29 29 H30.5 M19.4 24.4 L20.5 25.5 M27.5 32.5 L28.6 33.6 M19.4 33.6 L20.5 32.5 M27.5 25.5 L28.6 24.4" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M15.5 17 V19" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        {% endif %}
+      </div>
+      <div class="wtw-stats">
+        <div class="wtw-stat">
+          <span class="title title--small">{{ high }}°/{{ low }}°</span>
+          <span class="label label--small">H/L</span>
+        </div>
+        <div class="wtw-stat">
+          <span class="title title--small">{{ rain_chance }}%</span>
+          <span class="label label--small">Rain</span>
+        </div>
+        <div class="wtw-stat">
+          <span class="title title--small">{{ uv_index }}</span>
+          <span class="label label--small">UV</span>
+        </div>
       </div>
     </div>
-    {% endfor %}
-  </div>
 
-  <div class="grid grid--cols-6 gap--xsmall">
-    {% for d in daily %}
-    <div class="item">
-      <div class="content">
-        <span class="title title--small">{{ d.day }}</span>
-        {% render "weather_icon", icon: d.icon, size: 20 %}
-        <span class="description">{{ d.low }}/{{ d.high }}°</span>
-      </div>
+    <div class="wtw-art">
+      <img class="image image-dither" src="{{ outfit_url }}" alt="What to wear">
     </div>
-    {% endfor %}
   </div>
 </div>
-
